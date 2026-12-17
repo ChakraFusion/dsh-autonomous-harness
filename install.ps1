@@ -44,12 +44,13 @@ if ($item -and $item.LinkType -eq 'Junction' -and $item.Target -contains $target
 # 3. Bundle registration: printed, not run, because DSH manages the desktop profile itself.
 $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
 Write-Output ""
-Write-Output "Register the presets and the WebP bundle with your desktop profile (DSH closed):"
+Write-Output "Register the presets and the WebP bundle with your desktop profile. DSH Desktop must have been opened"
+Write-Output "once (that creates the profile) and be fully quit, also from the tray; each command adds the bundle to"
+Write-Output "the profile's dependencies and to dsh.profile.bundles:"
 foreach ($b in 'dsh-presets-lead', 'dsh-presets-work', 'dsh-bundle-webp-to-png') {
     Write-Output "  & '$dsh' plugin --profile desktop add link:$(Join-Path $ws $b)"
 }
-Write-Output "Then add '@local/dsh-preset-lead', '@local/dsh-preset-work' and '@local/dsh-bundle-webp-to-png' to"
-Write-Output "dsh.profile.bundles in $(Join-Path $HOME '.dsh\profiles\desktop\package.json') and start DSH."
+Write-Output "Then start DSH."
 Write-Output ""
 Write-Output "After DSH has started once with them, validate the setup:"
-Write-Output "  & '$(Join-Path $ws 'scripts\harness-check.ps1')'"
+Write-Output "  powershell -ExecutionPolicy Bypass -File '$(Join-Path $ws 'scripts\harness-check.ps1')'"

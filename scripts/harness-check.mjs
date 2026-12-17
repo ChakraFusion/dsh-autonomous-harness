@@ -9,15 +9,17 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const WS = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+// DSH reads user skills from <home>/.dsh/skills; profiles live under $DSH_HOME (default <home>/.dsh).
 const SKILLS = process.env.DSH_SKILLS_DIR || path.join(os.homedir(), '.dsh', 'skills');
+const DSH_HOME = process.env.DSH_HOME?.trim() || path.join(os.homedir(), '.dsh');
+const PROFILE = process.env.DSH_PROFILE_DIR || path.join(DSH_HOME, 'profiles', 'desktop');
 const APP = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'DeepSeek Harness');
 const DSH_CMD = path.join(APP, 'resources', 'runtime', 'cli', 'bin', 'dsh.cmd');
 const PLUGIN_ROOTS = [
   path.join(APP, 'resources', 'app.asar', 'dsh', 'node_modules'),
-  path.join(os.homedir(), '.dsh', 'profiles', 'desktop', 'node_modules'),
+  path.join(PROFILE, 'node_modules'),
 ];
 const PRESETS = ['dsh-presets-lead', 'dsh-presets-work'];
-const PROFILE = process.env.DSH_PROFILE_DIR || path.join(os.homedir(), '.dsh', 'profiles', 'desktop');
 const AGENTS_MAX_BYTES = 65536; // agent-instructions maxBytes in both presets
 
 // Guardrails a self-edit must never remove from AGENTS.md (see its "Improving the harness" section).

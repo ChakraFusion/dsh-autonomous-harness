@@ -70,7 +70,8 @@ agent.
    It fills the workspace path and the server URL into `AGENTS.md` and the Lead preset, links
    `~/.dsh/skills` to `skills/` (an existing skills folder is only replaced with `-Force`, and then kept as a
    dated backup), and prints the commands that register the presets and the WebP bundle with your DSH profile.
-3. Register the bundles with the printed commands, start DSH, then validate:
+3. Open DSH Desktop once if you never have (that creates its profile), then quit it fully, also from the
+   tray. Run the printed commands: each registers one bundle with the profile. Start DSH, then validate:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\harness-check.ps1
@@ -88,8 +89,8 @@ agent.
 
 ## Uninstall
 
-1. Close DSH. Remove the three bundles from your profile, and remove their names from `dsh.profile.bundles`
-   in `~/.dsh/profiles/desktop/package.json`:
+1. Quit DSH fully, also from the tray. Remove the three bundles from your profile (this also takes them out
+   of `dsh.profile.bundles`):
 
    ```powershell
    $dsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"
