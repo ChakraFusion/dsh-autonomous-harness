@@ -17,6 +17,7 @@ const PLUGIN_ROOTS = [
   path.join(os.homedir(), '.dsh', 'profiles', 'desktop', 'node_modules'),
 ];
 const PRESETS = ['dsh-presets-lead', 'dsh-presets-work'];
+const PROFILE = process.env.DSH_PROFILE_DIR || path.join(os.homedir(), '.dsh', 'profiles', 'desktop');
 const AGENTS_MAX_BYTES = 65536; // agent-instructions maxBytes in both presets
 
 // Guardrails a self-edit must never remove from AGENTS.md (see its "Improving the harness" section).
@@ -110,12 +111,43 @@ function checkPresetsCompose(ws) {
   return errs;
 }
 
-function runAll(ws, skillsDir) {
+// Every local bundle in the workspace (presets, WebP fix) must be registered with the DSH profile:
+// a dependency in its package.json and an entry in dsh.profile.bundles.
+function checkBundlesRegistered(ws, profileDir) {
+  const pj = path.join(profileDir, 'package.json');
+  if (!fs.existsSync(pj)) return [`profile ${profileDir}: package.json missing`];
+  const prof = JSON.parse(fs.readFileSync(pj, 'utf8'));
+  const bundles = prof.dsh?.profile?.bundles ?? [];
+  const errs = [];
+  for (const d of fs.readdirSync(ws).filter((n) => /^dsh-(presets|bundle)-/.test(n))) {
+    const pkg = path.join(ws, d, 'package.json');
+    if (!fs.existsSync(pkg)) continue;
+    const name = JSON.parse(fs.readFileSync(pkg, 'utf8')).name;
+    if (!prof.dependencies?.[name] || !bundles.includes(name)) errs.push(`${d} (${name}) is not registered with the DSH profile`);
+  }
+  return errs;
+}
+
+// Where the workspace can publish (public/ + scripts/build-public.mjs), the build must succeed: transforms still
+// match and no private detail leaks. Built into a temp folder; nothing is published.
+function checkPublicBuild(ws, skillsDir) {
+  const script = path.join(ws, 'scripts', 'build-public.mjs');
+  if (!fs.existsSync(script) || !fs.existsSync(path.join(ws, 'public'))) return [];
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-public-'));
+  const r = spawnSync(process.execPath, [script, out], { encoding: 'utf8', timeout: 120000,
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_SKILLS_DIR: skillsDir } });
+  try { fs.rmSync(out, { recursive: true, force: true, maxRetries: 3 }); } catch { /* temp folder */ }
+  return r.status === 0 ? [] : [`public build failed: ${(r.stderr || r.stdout || r.error?.message || '').trim().split('\n').slice(0, 3).join(' | ')}`];
+}
+
+function runAll(ws, skillsDir, profileDir = PROFILE) {
   return [
     ['AGENTS.md guardrails and size', checkAgents(ws)],
     ['skills', checkSkills(skillsDir, ws)],
     ['preset plugins installed', checkPresetPlugins(ws)],
     ['presets compose (dsh --dump-config)', checkPresetsCompose(ws)],
+    ['bundles registered with the profile', checkBundlesRegistered(ws, profileDir)],
+    ['public build (no leaks)', checkPublicBuild(ws, skillsDir)],
   ];
 }
 
@@ -136,13 +168,19 @@ function copyTree(src, dst) {
 function selfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-selftest-'));
   const fresh = (tag) => {
-    const ws = path.join(tmp, tag, 'ws'), sk = path.join(tmp, tag, 'skills');
+    const ws = path.join(tmp, tag, 'ws'), sk = path.join(tmp, tag, 'skills'), prof = path.join(tmp, tag, 'profile');
     fs.mkdirSync(ws, { recursive: true });
+    fs.mkdirSync(prof, { recursive: true });
     fs.copyFileSync(path.join(WS, 'AGENTS.md'), path.join(ws, 'AGENTS.md'));
-    copyTree(path.join(WS, 'docs'), path.join(ws, 'docs'));
-    for (const p of PRESETS) copyTree(path.join(WS, p), path.join(ws, p));
+    for (const d of ['docs', 'scripts', 'public', ...fs.readdirSync(WS).filter((n) => /^dsh-(presets|bundle)-/.test(n))])
+      if (fs.existsSync(path.join(WS, d))) copyTree(path.join(WS, d), path.join(ws, d));
+    if (fs.existsSync(path.join(WS, '.private-terms'))) fs.copyFileSync(path.join(WS, '.private-terms'), path.join(ws, '.private-terms'));
+    // the copy's Lead persona points at the copy, as the live one points at the live workspace
+    const lead = path.join(ws, PRESETS[0], 'cordis.patch.yml');
+    fs.writeFileSync(lead, fs.readFileSync(lead, 'utf8').split(`${WS}\\AGENTS.md`).join(`${ws}\\AGENTS.md`));
+    fs.copyFileSync(path.join(PROFILE, 'package.json'), path.join(prof, 'package.json'));
     copyTree(SKILLS, sk);
-    return { ws, sk };
+    return { ws, sk, prof };
   };
   const edit = (file, fn) => fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8')));
   const cases = [
@@ -153,18 +191,20 @@ function selfTest() {
     ['skill name mismatch', 1, ({ sk }) => edit(path.join(sk, 'grill-me', 'SKILL.md'), (t) => t.replace(/^name:.*$/m, 'name: grill-you'))],
     ['stale opencode wording', 1, ({ sk }) => edit(path.join(sk, 'writing-plans', 'SKILL.md'), (t) => t + '\nhand it to `specifier`\n')],
     ['unknown plugin', 2, ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace("'@deepseek-ai/dsh-time-context'", "'@deepseek-ai/dsh-does-not-exist'"))],
+    ['bundle not registered', 4, ({ prof }) => edit(path.join(prof, 'package.json'), (t) => { const j = JSON.parse(t); j.dsh.profile.bundles = j.dsh.profile.bundles.filter((n) => n !== '@local/dsh-bundle-webp-to-png'); return JSON.stringify(j); })],
+    ['private detail in the public build', 5, ({ ws }) => edit(path.join(ws, 'docs', 'lessons.md'), (t) => t + `\nseen in ${os.homedir()}\n`)],
     ['broken YAML', 3, ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace('- insert:', '- insert:\n  bad: [unclosed'))],
   ];
   let missed = 0;
   // positive control: the unmodified copies must pass
   const base = fresh('control');
-  const control = runAll(base.ws, base.sk).flatMap(([, e]) => e);
+  const control = runAll(base.ws, base.sk, base.prof).flatMap(([, e]) => e);
   console.log(`${control.length ? 'FAIL' : 'ok  '} control copy passes${control.length ? ': ' + control.join('; ') : ''}`);
   if (control.length) missed++;
   for (const [label, idx, plant] of cases) {
     const c = fresh(label.replace(/\W+/g, '-'));
     plant(c);
-    const caught = runAll(c.ws, c.sk)[idx][1].length > 0;
+    const caught = runAll(c.ws, c.sk, c.prof)[idx][1].length > 0;
     console.log(`${caught ? 'ok  ' : 'FAIL'} catches: ${label}`);
     if (!caught) missed++;
   }

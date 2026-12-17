@@ -8,8 +8,9 @@ metadata:
 
 # Brainstorming Ideas Into Designs
 
-> **In DSH:** use this skill when the user is present. In an unattended run (a goal or scheduled task) no one can
-> approve: state the classification and the design as assumptions in your report and continue.
+> **In DSH:** use this skill in the planning phase, with the user. In an unattended run (after plan approval) a
+> design question is decided by the plan's key points and logged (AGENTS.md, "Autonomy after planning", "Deciding
+> alone"); never wait for an approval there.
 > "Your human partner" below means the user.
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.

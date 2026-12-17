@@ -45,3 +45,8 @@ Backup of the previous state: `~/.dsh/skills.bak-2026-12-15`.
 - Reference checklists moved from ~/.config/opencode/references into each skill's `references/` folder.
 - `autonomous-loops` rewritten for the DSH loop; `verification-loop` reduced to a pointer to the full check.
 - No skill depends on ~/.config/opencode any more.
+- Removed `ui-radar` (unused, no license); `brainstorming` points to `ui-design` for visual examples.
+- Added `license` and `metadata.origin` to every adapted superpowers and mattpocock skill (`executing-plans`,
+  `finishing-a-development-branch`, `requesting-code-review`, `using-git-worktrees`, `using-superpowers`,
+  `codebase-design`, `domain-modeling`), so NOTICE.md lists every origin.
+- `brainstorming`: after plan approval, design questions are decided by the plan's key points, never waited on.

@@ -145,9 +145,10 @@ finding: fix it in the map and log it.
    seen or missing; back decisive text with `cua` `getState`. A missing element,
    a blank or wrong capture, or an image you could not open keeps the task open:
    fix and recapture. Image files for `read_image` show the app window only,
-   24-bit RGB (no alpha), under 700 KB: DSH re-encodes a larger image with alpha
-   to WebP, which llama.cpp cannot load (HTTP 400 "Failed to load image"), and
-   every later request in the session then fails.
+   24-bit RGB (no alpha), under 700 KB. DSH re-encodes a larger image with alpha
+   to WebP, which llama.cpp cannot load (HTTP 400 "Failed to load image"); the
+   `dsh-bundle-webp-to-png` bundle converts it back, and the size rule keeps
+   captures from needing it.
 4. "When work counts as done" holds, point by point.
 5. The full-check script passes (Full check, below).
 6. Commit (Git).
@@ -192,18 +193,22 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
 1. Check the WHOLE project: full-check script, every CLI command, the unused-code
    check, and every GUI screen and state through the screen gate. Report per
    screen/command.
-2. Run `improve-codebase-architecture` in milestone-gate mode on the whole
+2. **Review:** in the Lead preset, a fresh verifier subagent (persona), then a
+   fresh reviewer (`requesting-code-review`); in the Work preset,
+   `code-review-and-quality` on the milestone diff. Fix every finding and review
+   the fixed parts again.
+3. Run `improve-codebase-architecture` in milestone-gate mode on the whole
    project; fix every `Strong` and `Worth exploring` finding that serves the key
    points, whatever the effort, and repeat until a run finds none (`Speculative`
    ones are logged with the reason to defer them).
-3. Update `<slug>-map.md` to the code as it now is and hard-proof it: every
+4. Update `<slug>-map.md` to the code as it now is and hard-proof it: every
    contact point re-checked with a fresh grep/read, in agreement with the
    architecture findings; a map that disagrees is fixed or logged.
-4. Reconcile every prior plan's checkboxes (tick, strike or move to Known gaps).
-5. Merge (Git).
-6. Write the milestone report into the progress file (Reporting progress) and
+5. Reconcile every prior plan's checkboxes (tick, strike or move to Known gaps).
+6. Merge (Git).
+7. Write the milestone report into the progress file (Reporting progress) and
    the milestone's lesson into `docs/lessons.md` (Improving the harness).
-7. Rebuild the todo list for the next milestone and continue with it.
+8. Rebuild the todo list for the next milestone and continue with it.
 
 ## Git
 - Start each milestone on a clean tree: commit leftovers on their own as
@@ -228,8 +233,11 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
   reason, and the logged decisions the user should review.
 
 ## Improving the harness
-The harness is AGENTS.md, `dsh-presets-*` and `docs/` (git repo in this workspace)
-and `~/.dsh/skills` (own git repo). Improve it without asking, through this gate:
+The harness is AGENTS.md, `docs/`, `scripts/`, the `dsh-presets-*` and
+`dsh-bundle-*` bundles, `public/` (git repo in this workspace) and `~/.dsh/skills`
+(own git repo). `scripts/build-public.mjs` builds the shareable copy from them;
+harness-check runs it, so an edit that breaks the build or leaks a private
+detail fails the gate. Publishing it is an outward action. Improve it without asking, through this gate:
 1. After each milestone, and whenever a check or reviewer catches a defect a rule
    or skill should have prevented, add a lesson to `docs/lessons.md`.
 2. Edit only from a real failure with evidence. Generalise it (no project names)

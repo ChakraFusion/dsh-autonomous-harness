@@ -18,14 +18,14 @@
                 one after another, and each subagent re-reads its context: implement a milestone in ONE agent (yourself or one
                 implementer `subagent`), never split it across several, and keep integration, diff review and verification
                 yourself.
-                Independent verification: when a milestone is reported done, start a FRESH `subagent` (not `subagent_fork`,
+                Independent verification (step 2 of AGENTS.md, "Closing a milestone"): start a FRESH `subagent` (not `subagent_fork`,
                 it must not inherit the implementation reasoning) as verifier. Give it only: the plan's Entry and Acceptance
                 lines for that milestone, the project path, how to run the program, and this brief: "Your job is to prove
                 this milestone does NOT work. Read {{WORKSPACE}}\AGENTS.md and apply its sections 'Investigate before you implement or
                 verify', 'When work counts as done' and 'Full check after every task, full review at every milestone' to
                 this milestone and to the WHOLE project. Report Verified / Not verified / Bugs found, with the commands and
-                outputs." Fix what it finds and re-run the verifier on the fixed parts. Only then close the milestone
-                (AGENTS.md, "Closing a milestone"), with the verifier's findings in the milestone report.
+                outputs." Fix what it finds and re-run the verifier on the fixed parts. Then continue with the
+                review and the rest of "Closing a milestone"; the milestone report includes the verifier's findings.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:

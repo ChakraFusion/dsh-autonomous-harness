@@ -44,7 +44,7 @@ agent.
 | `dsh-presets-lead/`, `dsh-presets-work/` | Two agent presets: **Lead** (owns the plan, one implementer per milestone, a fresh verifier) and **Work** (hands-on implementer). |
 | `dsh-bundle-webp-to-png/` | Converts images DSH re-encodes to WebP back to PNG/JPEG, because llama.cpp cannot load WebP. |
 | `skills/` | The skills the rules route to: superpowers (planning, TDD, debugging, review, verification), architecture and domain modelling, security, UI design and more. Origins and licenses: `NOTICE.md`. |
-| `scripts/harness-check.ps1` | Validates the harness: guardrails present, every named skill exists and is clean, preset plugins installed, presets compose. `-SelfTest` proves each check can fail. |
+| `scripts/harness-check.ps1` | Validates the harness: guardrails present, every named skill exists and is clean, preset plugins installed, presets compose, bundles registered with the profile. `-SelfTest` proves each check can fail. |
 | `scripts/build-public.mjs` | How this repository is built from a live setup. |
 
 ## Requirements
@@ -66,9 +66,9 @@ agent.
 
    It fills the workspace path and the server URL into `AGENTS.md` and the Lead preset, links
    `~/.dsh/skills` to `skills/` (an existing skills folder is only replaced with `-Force`, and then kept as a
-   dated backup), prints the commands that register the presets and the WebP bundle with your DSH profile, and
-   runs `harness-check`.
-3. Register the bundles with the printed commands, restart DSH, and pick the **Lead** or **Work** preset.
+   dated backup), and prints the commands that register the presets and the WebP bundle with your DSH profile.
+3. Register the bundles with the printed commands, start DSH, then run `scripts\harness-check.ps1`: it must
+   print `HARNESS-CHECK OK`. Pick the **Lead** or **Work** preset.
 4. Start a project with a plan: describe what you want, and answer the questions until the plan is approved.
 
 ## Adapting it

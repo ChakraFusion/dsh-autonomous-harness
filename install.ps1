@@ -51,7 +51,5 @@ foreach ($b in 'dsh-presets-lead', 'dsh-presets-work', 'dsh-bundle-webp-to-png')
 Write-Output "Then add '@local/dsh-preset-lead', '@local/dsh-preset-work' and '@local/dsh-bundle-webp-to-png' to"
 Write-Output "dsh.profile.bundles in $(Join-Path $HOME '.dsh\profiles\desktop\package.json') and start DSH."
 Write-Output ""
-
-# 4. Validate.
-& (Join-Path $ws 'scripts\harness-check.ps1')
-exit $LASTEXITCODE
+Write-Output "After DSH has started once with them, validate the setup:"
+Write-Output "  & '$(Join-Path $ws 'scripts\harness-check.ps1')'"
