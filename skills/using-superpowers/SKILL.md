@@ -58,6 +58,9 @@ Load skills with the skill tool; they live in `~/.dsh/skills`. For a skill's che
 entry to the todo tool. AGENTS.md (section Skills) names the skill for each moment of the work and wins where a
 skill differs.
 
+A request to build, change or fix software goes to `brainstorming` first, however small it looks or however
+directly it is phrased (AGENTS.md, "Every request starts with a plan"). No file edit before the plan is approved.
+
 ## User Instructions
 
 User instructions (AGENTS.md, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.

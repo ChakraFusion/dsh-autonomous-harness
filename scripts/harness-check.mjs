@@ -26,6 +26,8 @@ const AGENTS_MAX_BYTES = 65536; // agent-instructions maxBytes in both presets
 
 // Guardrails a self-edit must never remove from AGENTS.md (see its "Improving the harness" section).
 const PROTECTED = [
+  '## Every request starts with a plan',
+  'is a request for this process, not a reason to skip it.',
   '## Autonomy after planning',
   'Destructive or outward',
   'Stuck beyond budget',

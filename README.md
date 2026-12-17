@@ -44,6 +44,7 @@ agent.
 | `dsh-bundle-webp-to-png/` | Converts images DSH re-encodes to WebP back to PNG/JPEG, because llama.cpp cannot load WebP. |
 | `skills/` | The skills the rules route to: superpowers (planning, TDD, debugging, review, verification), architecture and domain modelling, security, UI design and more. Linked as `~/.dsh/skills`. Origins and licenses: `NOTICE.md`. |
 | `install.ps1` | Sets everything up; see Install. |
+| `scripts/grant-folder.ps1` | Gives your account full control of a project folder outside your user folder, which DSH's sandbox needs. |
 | `scripts/sync-rules.ps1` | Writes the rules to `~/.dsh/AGENTS.md` again after you (or the agent) edited `rules/AGENTS.md`. |
 | `scripts/harness-check.ps1` | Validates the harness: guardrails present, the installed rules up to date, every named skill exists and is clean, the WebP bundle registered. `-SelfTest` proves each check can fail. |
 
@@ -89,11 +90,20 @@ agent.
    - registers the WebP bundle and runs `scripts\harness-check.ps1`, which must print `HARNESS-CHECK OK`.
 
    It never changes files in the clone: machine values go to `harness.local.json`, which git ignores.
-5. Start DSH and open **any** project folder (or an empty one): in the sidebar, click the folder-plus icon
+5. A project folder outside your user folder (for example on a second drive) first needs full control for your
+   account, or DSH's sandbox fails on the first command there:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File C:\dsh\scripts\grant-folder.ps1 E:\my-project
+   ```
+
+   Folders under your user folder (`%USERPROFILE%`) need nothing.
+6. Start DSH and open **any** project folder (or an empty one): in the sidebar, click the folder-plus icon
    next to **Workspaces** ("Add workspace") and choose the folder. Check that the rules loaded: ask the agent
    to quote the first heading of its AGENTS.md. It must answer **"Harness rules"**.
-6. Describe what you want, and answer the questions until the plan is approved. DSH's standard mode is all you
-   need.
+7. Describe what you want, and answer the questions until the plan is approved. Every request to build, change or
+   fix something starts with a plan, however small; say "skip planning" if you want it done directly. DSH's
+   standard mode is all you need.
 
 ## Adapting it
 

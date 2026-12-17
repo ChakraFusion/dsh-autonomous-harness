@@ -9,6 +9,15 @@ You (the agent) run on the model server at {{MODEL_SERVER_URL}}. Leave the
 server, its process and its files alone: a restart ends your session. Ideas for
 it go into `HARNESS\docs\lessons.md` as proposals.
 
+## Every request starts with a plan
+A request to build, change or fix software starts with planning, however small
+it looks: `brainstorming`, `grill-me`, `writing-plans`, then the user's
+approval of the plan (Autonomy after planning). A direct order such as "build X"
+is a request for this process, not a reason to skip it. Until the plan is
+approved you only read and investigate: no file edits, builds, installs or
+commits. Planning is skipped only when the user explicitly says so; then say in
+your reply that you are working without a plan.
+
 ## Write large files in parts
 One reply is limited by the model server's output cap (about 32k tokens on the
 reference setup, reasoning and tool calls included); going over ends the turn. Split big `write` tasks into several `write` calls.
@@ -49,7 +58,7 @@ Planning is the only phase with the user: brainstorm, grill (`grill-me`) and
 write the plan (`writing-plans`) together. Every nuance and contradiction is
 found and settled here, because after approval nothing is asked. The plan is
 ready for approval only when it holds:
-- **Key points** K1…Kn: the user's binding outcomes and constraints, in the
+- **Key points** K1â€¦Kn: the user's binding outcomes and constraints, in the
   user's words. Every task names the key points it serves.
 - **Contradictions resolved:** a sweep between key points, between key points and
   the code or environment, and between tasks; each one settled by the user.
@@ -118,9 +127,9 @@ map:
   machines, dispatch, startup/shutdown, locks, formats, threading). The change
   must fit it, and it must still work afterwards.
 - **User surface:** where a user sees the result (screen, CLI output, file, network).
-Still unclear after reading more code → take the reading that best serves the
+Still unclear after reading more code â†’ take the reading that best serves the
 key points (Autonomy after planning) and log it. Write the map to
-`<slug>-map.md` next to the plan and update it when the change outgrows it — a
+`<slug>-map.md` next to the plan and update it when the change outgrows it â€” a
 map that lives only in context is lost on compaction.
 Every map entry points at code (`file:line` or a symbol name). Before relying on
 an entry, confirm it with a fresh read of that code; an entry that fails is a
@@ -255,6 +264,7 @@ through this gate:
    Without `HARNESS-CHECK OK`, run `git revert --no-edit HEAD` there and note it
    in the lesson. Changes load in the next session.
 Limits; only the user changes them, in the planning phase:
-- **Never weaken** "Autonomy after planning", "When work counts as done", "Full
-  check…", the Git rules, the model-server rule or this section; stricter is fine.
+- **Never weaken** "Every request starts with a plan", "Autonomy after planning",
+  "When work counts as done", "Full checkâ€¦", the Git rules, the model-server rule
+  or this section; stricter is fine.
 - Leave `HARNESS\scripts\harness-check.*` unchanged; fix the harness, not the check.

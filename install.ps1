@@ -29,18 +29,8 @@ if (Get-Process -Name 'DeepSeek Harness' -ErrorAction SilentlyContinue) {
 }
 
 # 1. Your account needs full control of the harness folder: DSH's sandbox fails without it on some drives.
-$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
-$full = [Security.AccessControl.FileSystemRights]::FullControl
-$hasFull = (Get-Acl -LiteralPath $ws).Access | Where-Object {
-    $_.AccessControlType -eq 'Allow' -and ($_.FileSystemRights -band $full) -eq $full -and
-    $(try { $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]) -eq $sid } catch { $false })
-}
-if ($hasFull) { Write-Output "ok      full control of $ws" }
-else {
-    icacls $ws /grant "*$($sid.Value):(OI)(CI)F" | Out-Null
-    if ($LASTEXITCODE -ne 0) { Stop-Install "could not grant your account full control of $ws (icacls exit $LASTEXITCODE)." }
-    Write-Output "granted full control of $ws to your account"
-}
+& (Join-Path $ws 'scripts\grant-folder.ps1') $ws
+if ($LASTEXITCODE -ne 0) { Stop-Install "could not grant your account full control of $ws (see above)." }
 
 # 2. Find the model server and the model it serves.
 $candidates = if ($ModelServerUrl) { @(($ModelServerUrl.TrimEnd('/')) -replace '/v1$', '') }
