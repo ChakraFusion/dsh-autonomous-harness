@@ -38,14 +38,13 @@ agent.
 
 | Path | What it is |
 |---|---|
-| `AGENTS.md` | The rules. DSH loads it into every agent of the workspace. |
+| `AGENTS.md` | The rules. Both presets load it into their agents (`dsh-agent-instructions`). |
 | `docs/testability.md` | What a project needs so an agent can check it without a human (CLI control, state hooks, screenshots, one full-check script). |
-| `docs/lessons.md` | The failures the rules come from, and the template for new lessons. |
+| `docs/lessons.md` | The failures several rules come from, and the template for new lessons (only new, generalisable knowledge). |
 | `dsh-presets-lead/`, `dsh-presets-work/` | Two agent presets: **Lead** (owns the plan, one implementer per milestone, a fresh verifier) and **Work** (hands-on implementer). |
 | `dsh-bundle-webp-to-png/` | Converts images DSH re-encodes to WebP back to PNG/JPEG, because llama.cpp cannot load WebP. |
 | `skills/` | The skills the rules route to: superpowers (planning, TDD, debugging, review, verification), architecture and domain modelling, security, UI design and more. Origins and licenses: `NOTICE.md`. |
 | `scripts/harness-check.ps1` | Validates the harness: guardrails present, every named skill exists and is clean, preset plugins installed, presets compose, bundles registered with the profile. `-SelfTest` proves each check can fail. |
-| `scripts/build-public.mjs` | How this repository is built from a live setup. |
 
 ## Requirements
 
@@ -57,18 +56,27 @@ agent.
 
 ## Install
 
-1. Clone this repository as your DSH workspace (or copy its files into the workspace you use).
+1. Clone this repository as your DSH workspace (or copy its files into the workspace you use). Prefer
+   `git clone`: a downloaded zip marks the scripts as coming from the internet, and PowerShell may refuse them.
 2. Run the installer from the clone, giving your model server's URL:
 
    ```powershell
-   .\install.ps1 -ModelServerUrl http://127.0.0.1:8080
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 -ModelServerUrl http://127.0.0.1:8080
    ```
+
+   `-ExecutionPolicy Bypass` applies to this one call only; it lets the unsigned script run without changing
+   your machine's policy.
 
    It fills the workspace path and the server URL into `AGENTS.md` and the Lead preset, links
    `~/.dsh/skills` to `skills/` (an existing skills folder is only replaced with `-Force`, and then kept as a
    dated backup), and prints the commands that register the presets and the WebP bundle with your DSH profile.
-3. Register the bundles with the printed commands, start DSH, then run `scripts\harness-check.ps1`: it must
-   print `HARNESS-CHECK OK`. Pick the **Lead** or **Work** preset.
+3. Register the bundles with the printed commands, start DSH, then validate:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\harness-check.ps1
+   ```
+
+   It must print `HARNESS-CHECK OK`. Then pick the **Lead** or **Work** preset.
 4. Start a project with a plan: describe what you want, and answer the questions until the plan is approved.
 
 ## Adapting it
@@ -77,6 +85,25 @@ agent.
 - Run `scripts\harness-check.ps1` after every change, and `-SelfTest` after changing the check itself.
 - Agent-written changes to the harness go through `docs/lessons.md` and the gate in AGENTS.md,
   "Improving the harness".
+
+## Uninstall
+
+1. Close DSH. Remove the three bundles from your profile, and remove their names from `dsh.profile.bundles`
+   in `~/.dsh/profiles/desktop/package.json`:
+
+   ```powershell
+   $dsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"
+   & $dsh plugin --profile desktop remove @local/dsh-preset-lead @local/dsh-preset-work @local/dsh-bundle-webp-to-png
+   ```
+
+2. Remove the skills link (this deletes only the link, not the repository's `skills/` folder), and restore
+   your earlier skills folder if the installer made a backup:
+
+   ```powershell
+   cmd /c rmdir "%USERPROFILE%\.dsh\skills"
+   ```
+
+3. Delete the clone.
 
 ## License
 

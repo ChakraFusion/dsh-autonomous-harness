@@ -1,6 +1,7 @@
 # Only the harness is tracked; projects you build in this workspace are not.
 /*
 !/.gitignore
+!/.gitattributes
 !/AGENTS.md
 !/README.md
 !/LICENSE

@@ -147,7 +147,9 @@ function runAll(ws, skillsDir, profileDir = PROFILE) {
     ['preset plugins installed', checkPresetPlugins(ws)],
     ['presets compose (dsh --dump-config)', checkPresetsCompose(ws)],
     ['bundles registered with the profile', checkBundlesRegistered(ws, profileDir)],
-    ['public build (no leaks)', checkPublicBuild(ws, skillsDir)],
+    fs.existsSync(path.join(ws, 'scripts', 'build-public.mjs')) && fs.existsSync(path.join(ws, 'public'))
+      ? ['public build (no leaks)', checkPublicBuild(ws, skillsDir)]
+      : ['public build: skipped (this copy has no build step)', []],
   ];
 }
 

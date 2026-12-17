@@ -1,44 +1,46 @@
 # Third-party notices
 
 The harness rules (AGENTS.md, docs, scripts, presets) are original work under the LICENSE file. The skills
-below and the WebP bundle are third-party work, most of them adapted for DeepSeek Harness; each keeps its
-original license. Adapted skills carry "adapted for DSH" or an "In DSH" block that marks the changes.
+below and the WebP bundle are third-party work; each keeps its original license, whose full text ships in the
+file named in the last column. Skills changed for DeepSeek Harness say so in their frontmatter ("adapted for
+DSH"), in an "In DSH" block, or in a MODIFICATIONS.md; `skills/SUPERPOWERS-SOURCE.md` records every change to
+the superpowers skills.
 
-| Skill | Origin | License | License files in the skill folder |
+| Skill | Origin | License | License text |
 |---|---|---|---|
-| `anti-ui-slop` | uizze (uizze.com) | Apache-2.0 | LICENSE, MODIFICATIONS.md, NOTICE |
-| `api-and-interface-design` | addyosmani/agent-skills | MIT | - |
-| `autonomous-loops` | affaan-m/everything-claude-code (rewritten for DSH) | MIT | - |
-| `brainstorming` | obra/superpowers | MIT | - |
-| `code-review-and-quality` | addyosmani/agent-skills | MIT | - |
-| `code-simplification` | addyosmani/agent-skills | MIT | - |
-| `codebase-design` | mattpocock/skills (adapted for DSH) | MIT | - |
-| `context-engineering` | addyosmani/agent-skills | MIT | - |
-| `debugging-and-error-recovery` | addyosmani/agent-skills | MIT | - |
-| `documentation-and-adrs` | addyosmani/agent-skills | MIT | - |
-| `domain-modeling` | mattpocock/skills (adapted for DSH) | MIT | - |
-| `doubt-driven-development` | addyosmani/agent-skills | MIT | - |
-| `executing-plans` | obra/superpowers (adapted for DSH) | MIT | - |
-| `finishing-a-development-branch` | obra/superpowers (adapted for DSH) | MIT | - |
-| `frontend-design` | anthropics/skills | Apache-2.0 | LICENSE.txt |
-| `grill-me` | mattpocock/skills | MIT | - |
-| `improve-codebase-architecture` | mattpocock/skills | MIT | - |
-| `iterative-retrieval` | affaan-m/everything-claude-code | MIT | - |
-| `performance-optimization` | addyosmani/agent-skills | MIT | - |
-| `receiving-code-review` | obra/superpowers | MIT | - |
-| `requesting-code-review` | obra/superpowers (adapted for DSH) | MIT | - |
-| `security-and-hardening` | addyosmani/agent-skills | MIT | - |
-| `source-driven-development` | addyosmani/agent-skills | MIT | - |
-| `systematic-debugging` | obra/superpowers | MIT | - |
-| `test-driven-development` | obra/superpowers | MIT | - |
-| `ui-design` | uizze (uizze.com) | Apache-2.0 | LICENSE, MODIFICATIONS.md, NOTICE |
-| `using-git-worktrees` | obra/superpowers (adapted for DSH) | MIT | - |
-| `using-superpowers` | obra/superpowers (adapted for DSH) | MIT | - |
-| `verification-before-completion` | obra/superpowers | MIT | - |
-| `verification-loop` | affaan-m/everything-claude-code (reduced to a pointer for DSH) | MIT | - |
-| `writing-plans` | obra/superpowers | MIT | - |
-| `writing-skills` | obra/superpowers | MIT | - |
+| `anti-ui-slop` | uizze (uizze.com) | Apache-2.0 | skills/anti-ui-slop/LICENSE, skills/anti-ui-slop/MODIFICATIONS.md, skills/anti-ui-slop/NOTICE |
+| `api-and-interface-design` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `autonomous-loops` | affaan-m/everything-claude-code (rewritten for DSH) | MIT | skills/EVERYTHING-CLAUDE-CODE-LICENSE |
+| `brainstorming` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `code-review-and-quality` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `code-simplification` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `codebase-design` | mattpocock/skills (adapted for DSH) | MIT | skills/MATTPOCOCK-SKILLS-LICENSE |
+| `context-engineering` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `debugging-and-error-recovery` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `documentation-and-adrs` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `domain-modeling` | mattpocock/skills (adapted for DSH) | MIT | skills/MATTPOCOCK-SKILLS-LICENSE |
+| `doubt-driven-development` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `executing-plans` | obra/superpowers (adapted for DSH) | MIT | skills/SUPERPOWERS-LICENSE |
+| `finishing-a-development-branch` | obra/superpowers (adapted for DSH) | MIT | skills/SUPERPOWERS-LICENSE |
+| `frontend-design` | anthropics/skills | Apache-2.0 | skills/frontend-design/LICENSE.txt, skills/frontend-design/MODIFICATIONS.md |
+| `grill-me` | mattpocock/skills | MIT | skills/MATTPOCOCK-SKILLS-LICENSE |
+| `improve-codebase-architecture` | mattpocock/skills | MIT | skills/MATTPOCOCK-SKILLS-LICENSE |
+| `iterative-retrieval` | affaan-m/everything-claude-code | MIT | skills/EVERYTHING-CLAUDE-CODE-LICENSE |
+| `performance-optimization` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `receiving-code-review` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `requesting-code-review` | obra/superpowers (adapted for DSH) | MIT | skills/SUPERPOWERS-LICENSE |
+| `security-and-hardening` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `source-driven-development` | addyosmani/agent-skills | MIT | skills/AGENT-SKILLS-LICENSE |
+| `systematic-debugging` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `test-driven-development` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `ui-design` | uizze (uizze.com) | Apache-2.0 | skills/ui-design/LICENSE, skills/ui-design/MODIFICATIONS.md, skills/ui-design/NOTICE |
+| `using-git-worktrees` | obra/superpowers (adapted for DSH) | MIT | skills/SUPERPOWERS-LICENSE |
+| `using-superpowers` | obra/superpowers (adapted for DSH) | MIT | skills/SUPERPOWERS-LICENSE |
+| `verification-before-completion` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `verification-loop` | affaan-m/everything-claude-code (reduced to a pointer for DSH) | MIT | skills/EVERYTHING-CLAUDE-CODE-LICENSE |
+| `writing-plans` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
+| `writing-skills` | obra/superpowers | MIT | skills/SUPERPOWERS-LICENSE |
 
-- `skills/SUPERPOWERS-LICENSE`: the MIT license of obra/superpowers, covering every skill whose origin is
-  obra/superpowers. `skills/SUPERPOWERS-SOURCE.md` records the upstream version and every local change.
-- `dsh-bundle-webp-to-png`: adapted from MrGnUm/dsh-image-webp-to-png (MIT); see its README.
+- `dsh-bundle-webp-to-png`: adapted from MrGnUm/dsh-image-webp-to-png. The upstream declares MIT in its
+  package.json but ships no LICENSE file or copyright line; this adaptation is offered under MIT on that basis
+  (see its README).

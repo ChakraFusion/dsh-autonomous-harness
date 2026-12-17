@@ -6,8 +6,8 @@ server, its process and its files alone: a restart ends your session. Ideas for
 it go into `docs/lessons.md` as proposals.
 
 ## Write large files in parts
-One reply holds at most ~32k output tokens (reasoning + tool calls); going over
-ends the turn. Split big `write` tasks into several `write` calls.
+One reply is limited by the model server's output cap (about 32k tokens on the
+reference setup, reasoning and tool calls included); going over ends the turn. Split big `write` tasks into several `write` calls.
 
 ## Skills
 At the start of every task, load `using-superpowers`; it routes to the right skill
@@ -206,8 +206,9 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
    architecture findings; a map that disagrees is fixed or logged.
 5. Reconcile every prior plan's checkboxes (tick, strike or move to Known gaps).
 6. Merge (Git).
-7. Write the milestone report into the progress file (Reporting progress) and
-   the milestone's lesson into `docs/lessons.md` (Improving the harness).
+7. Write the milestone report into the progress file (Reporting progress), and
+   a lesson into `docs/lessons.md` only if the milestone taught something new
+   (Improving the harness).
 8. Rebuild the todo list for the next milestone and continue with it.
 
 ## Git
@@ -234,14 +235,16 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
 
 ## Improving the harness
 The harness is AGENTS.md, `docs/`, `scripts/`, the `dsh-presets-*` and
-`dsh-bundle-*` bundles, `public/` (git repo in this workspace) and `~/.dsh/skills`
-(own git repo). `scripts/build-public.mjs` builds the shareable copy from them;
-harness-check runs it, so an edit that breaks the build or leaks a private
-detail fails the gate. Publishing it is an outward action. Improve it without asking, through this gate:
-1. After each milestone, and whenever a check or reviewer catches a defect a rule
-   or skill should have prevented, add a lesson to `docs/lessons.md`.
-2. Edit only from a real failure with evidence. Generalise it (no project names)
-   and merge it into the rule it belongs to instead of adding a new one.
+`dsh-bundle-*` bundles and `skills/` (linked as `~/.dsh/skills`), all in this git
+repository. Publishing it is an outward action. Improve it without asking,
+through this gate:
+1. A lesson goes into `docs/lessons.md` only when it holds **new, generalisable
+   knowledge**: a defect a rule or skill should have prevented, which no existing
+   rule already covers, stated so it applies beyond this project. Otherwise
+   write nothing there; the milestone report says "no new lesson".
+2. Edit only from a real failure with evidence. Generalise it (no project names,
+   paths or session IDs) and merge it into the rule it belongs to instead of
+   adding a new one.
 3. One lesson per commit ("harness: <lesson>"), then run `scripts\harness-check.ps1`.
    Without `HARNESS-CHECK OK`, run `git revert --no-edit HEAD` there and note it
    in the lesson. Changes load in the next session.

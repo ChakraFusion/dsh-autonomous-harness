@@ -3,6 +3,9 @@
 Windows desktop-profile adaptation of
 [MrGnUm/dsh-image-webp-to-png](https://github.com/MrGnUm/dsh-image-webp-to-png) (MIT).
 
+License: the upstream declares `"license": "MIT"` in its package.json; it ships no LICENSE file and names
+no copyright holder. This adaptation is offered under the same MIT terms on that basis.
+
 DSH re-encodes a request image that has alpha and exceeds the route's per-image cap
 (~786 KB by default) to WebP. llama.cpp cannot decode WebP and answers
 `400 Failed to load image or audio file`, which then fails every later request in the
