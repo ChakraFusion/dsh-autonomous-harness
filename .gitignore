@@ -1,0 +1,16 @@
+# Only the harness is tracked; projects you build in this workspace are not.
+/*
+!/.gitignore
+!/AGENTS.md
+!/README.md
+!/LICENSE
+!/NOTICE.md
+!/install.ps1
+!/docs/
+!/scripts/
+!/skills/
+!/dsh-presets-lead/
+!/dsh-presets-work/
+!/dsh-bundle-webp-to-png/
+/docs/plans/
+*.bak*

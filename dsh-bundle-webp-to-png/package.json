@@ -1,0 +1,32 @@
+{
+  "name": "@local/dsh-bundle-webp-to-png",
+  "version": "0.1.0-win.1",
+  "description": "Re-encode WebP request images to PNG (JPEG if too large) so llama.cpp can decode them. Windows desktop-profile adaptation of MrGnUm/dsh-image-webp-to-png (MIT).",
+  "type": "module",
+  "main": "lib/index.mjs",
+  "exports": {
+    ".": {
+      "default": "./lib/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "bundle",
+    "image",
+    "webp",
+    "png",
+    "llama.cpp"
+  ],
+  "license": "MIT",
+  "private": true
+}
