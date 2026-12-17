@@ -34,7 +34,7 @@ Backup of the previous state: `~/.dsh/skills.bak-2026-12-15`.
   (its per-platform `references/` dropped). `subagent-driven-development` and `dispatching-parallel-agents`
   stay archived: DSH runs one local model, subagents run serially.
 - Every "In this harness" block (opencode roles lead/qa/developer/specifier/designer, run-state, VERDICT,
-  Gates, `.opencode/plans`) rewritten as an "In DSH" block that defers to the workspace AGENTS.md:
+  Gates, `.opencode/plans`) rewritten as an "In DSH" block that defers to the harness AGENTS.md:
   plans and designs in the project's `docs/plans/`, the agent writes its own failing end-to-end test,
   commit after every task whose full check is green.
 

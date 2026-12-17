@@ -8,7 +8,7 @@ metadata:
 
 # Verification Loop
 
-In DSH the verification loop is the project's **full-check script** (`docs/testability.md` in the workspace): it
+In DSH the verification loop is the project's **full-check script** (`HARNESS\docs\testability.md`, see AGENTS.md): it
 builds, runs every test, the unused-code and stub checks, every CLI command end to end and every GUI screen, and
 exits non-zero on any failure. Its pass bar is AGENTS.md, "Full check after every task, full review at every
 milestone" (exit 0 AND the `EXPECT:` text); there is no separate coverage or phase bar.

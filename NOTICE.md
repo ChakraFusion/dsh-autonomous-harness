@@ -1,6 +1,6 @@
 # Third-party notices
 
-The harness rules (AGENTS.md, docs, scripts, presets) are original work under the LICENSE file. The skills
+The harness rules (rules/AGENTS.md, docs, scripts) are original work under the LICENSE file. The skills
 below and the WebP bundle are third-party work; each keeps its original license, whose full text ships in the
 file named in the last column. Skills changed for DeepSeek Harness say so in their frontmatter ("adapted for
 DSH"), in an "In DSH" block, or in a MODIFICATIONS.md; `skills/SUPERPOWERS-SOURCE.md` records every change to

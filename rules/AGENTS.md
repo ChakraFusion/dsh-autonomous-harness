@@ -1,9 +1,13 @@
-# Rules for this workspace
+# Harness rules
+
+These rules apply to every project. HARNESS below is the harness folder:
+`{{HARNESS}}`
+Relative paths such as `docs/plans/` are inside the project.
 
 ## The local model server is YOUR OWN BRAIN
 You (the agent) run on the model server at {{MODEL_SERVER_URL}}. Leave the
 server, its process and its files alone: a restart ends your session. Ideas for
-it go into `docs/lessons.md` as proposals.
+it go into `HARNESS\docs\lessons.md` as proposals.
 
 ## Write large files in parts
 One reply is limited by the model server's output cap (about 32k tokens on the
@@ -33,8 +37,8 @@ the plan is approved, also log it.
   close, re-verify every citation and number against code and disk with a fresh
   grep/read; claims that fail are rewritten or dropped, never copied from earlier
   output. Quantitative claims get a fresh measurement with timestamp.
-- One local model runs everything: tasks run one after another. The Lead may hand
-  a whole milestone to one implementer subagent, then to a fresh verifier.
+- One local model runs everything: tasks run one after another. With subagents you
+  may hand a whole milestone to one implementer subagent, then to a fresh verifier.
   Audit/delegation reports use structured findings (unique ID, one
   classification per ID).
 - A project with a GUI: during planning, have the user grant `cua` access to the
@@ -139,7 +143,7 @@ finding: fix it in the map and log it.
    work the right fix is. Repeat until a whole pass finds nothing.
 3. **Screen gate**, for every task that changes anything a GUI shows. Capture
    each affected screen and state through the app's screenshot hook
-   (`docs/testability.md`), or else with `cua` `screenshot` of the app window.
+   (`HARNESS\docs\testability.md`), or else with `cua` `screenshot` of the app window.
    Look at every image (`read_image` for files) and write per image what it
    shows against the task's `SCREEN:`/`SHOWS:` acceptance, each expected element
    seen or missing; back decisive text with `cua` `getState`. A missing element,
@@ -176,7 +180,7 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
    project without this check gets it added.
 
 ## Full check after every task, full review at every milestone
-- The full-check script (see `docs/testability.md`) runs at every task close.
+- The full-check script (see `HARNESS\docs\testability.md`) runs at every task close.
   No app process may be running while it runs.
 - A check passes only when it exits 0 AND its output contains its `EXPECT:` text,
   written in the plan as `CHECK: <command>` + `EXPECT: <text only success prints>`.
@@ -193,9 +197,9 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
 1. Check the WHOLE project: full-check script, every CLI command, the unused-code
    check, and every GUI screen and state through the screen gate. Report per
    screen/command.
-2. **Review:** in the Lead preset, a fresh verifier subagent (persona), then a
-   fresh reviewer (`requesting-code-review`); in the Work preset,
-   `code-review-and-quality` on the milestone diff. Fix every finding and review
+2. **Review:** a fresh verifier subagent, then a fresh reviewer
+   (`requesting-code-review`); without subagents, `code-review-and-quality` on
+   the milestone diff. Fix every finding and review
    the fixed parts again.
 3. Run `improve-codebase-architecture` in milestone-gate mode on the whole
    project; fix every `Strong` and `Worth exploring` finding that serves the key
@@ -207,7 +211,7 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
 5. Reconcile every prior plan's checkboxes (tick, strike or move to Known gaps).
 6. Merge (Git).
 7. Write the milestone report into the progress file (Reporting progress), and
-   a lesson into `docs/lessons.md` only if the milestone taught something new
+   a lesson into `HARNESS\docs\lessons.md` only if the milestone taught something new
    (Improving the harness).
 8. Rebuild the todo list for the next milestone and continue with it.
 
@@ -234,21 +238,23 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
   reason, and the logged decisions the user should review.
 
 ## Improving the harness
-The harness is AGENTS.md, `docs/`, `scripts/`, the `dsh-presets-*` and
-`dsh-bundle-*` bundles and `skills/` (linked as `~/.dsh/skills`), all in this git
-repository. Publishing it is an outward action. Improve it without asking,
+The harness is the git repository HARNESS: the rules in `rules\AGENTS.md`,
+`docs\`, `scripts\`, the `dsh-bundle-*` bundle and `skills\` (linked as
+`~/.dsh/skills`). DSH loads the rules from `~/.dsh/AGENTS.md`, a copy that
+`HARNESS\scripts\sync-rules.ps1` writes: after editing the rules, run it before
+the check. Publishing it is an outward action. Improve it without asking,
 through this gate:
-1. A lesson goes into `docs/lessons.md` only when it holds **new, generalisable
+1. A lesson goes into `HARNESS\docs\lessons.md` only when it holds **new, generalisable
    knowledge**: a defect a rule or skill should have prevented, which no existing
    rule already covers, stated so it applies beyond this project. Otherwise
    write nothing there; the milestone report says "no new lesson".
 2. Edit only from a real failure with evidence. Generalise it (no project names,
    paths or session IDs) and merge it into the rule it belongs to instead of
    adding a new one.
-3. One lesson per commit ("harness: <lesson>"), then run `scripts\harness-check.ps1`.
+3. One lesson per commit ("harness: <lesson>"), then run `HARNESS\scripts\harness-check.ps1`.
    Without `HARNESS-CHECK OK`, run `git revert --no-edit HEAD` there and note it
    in the lesson. Changes load in the next session.
 Limits; only the user changes them, in the planning phase:
 - **Never weaken** "Autonomy after planning", "When work counts as done", "Full
   check…", the Git rules, the model-server rule or this section; stricter is fine.
-- Leave `scripts/harness-check.*` unchanged; fix the harness, not the check.
+- Leave `HARNESS\scripts\harness-check.*` unchanged; fix the harness, not the check.

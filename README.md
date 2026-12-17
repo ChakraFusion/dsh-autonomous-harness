@@ -1,13 +1,13 @@
 # DSH autonomous harness
 
-Rules, presets and skills that turn [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)
+Rules and skills that turn [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)
 with a **local model** into an agent you plan with once and then leave alone. Everything gets settled in
 planning. After you approve the plan, the agent runs it to the end without asking you anything, checks its
 own work on the real entry points (including screenshots of GUI screens), and reports back.
 
 > **Status: experimental.** Every rule here comes from a recorded failure (`docs/lessons.md`), and
 > `scripts/harness-check.ps1` validates the setup. A complete unattended run of a whole plan has not been
-> verified end to end yet. Tested with DSH 0.3.0-rc.2 on Windows 11 and a local llama.cpp server.
+> verified end to end yet. Tested with DSH 0.3.0-rc.2 and rc.3 on Windows 11 and a local llama.cpp server.
 
 ## How a run works
 
@@ -23,7 +23,7 @@ own work on the real entry points (including screenshots of GUI screens), and re
    element), the done criteria (wired, no stubs, no unused code), the project's full-check script, a
    commit, then the progress file and todo list.
 4. **Each milestone** closes with a whole-project check, an architecture review gate, a re-proven code map,
-   a local merge, a milestone report and a harness lesson.
+   a local merge and a milestone report; a harness lesson only when it taught something new.
 5. **Decisions** never deviate from the key points; within them the agent picks by correctness and best
    practice, never by effort, and logs every choice. An action the plan did not pre-approve is never
    taken: its task is abandoned and the run continues.
@@ -38,75 +38,84 @@ agent.
 
 | Path | What it is |
 |---|---|
-| `AGENTS.md` | The rules. Both presets load it into their agents (`dsh-agent-instructions`). |
+| `rules/AGENTS.md` | The rules. The installer renders them to `~/.dsh/AGENTS.md`, which DSH loads for **every** project, whatever folder you open. A project's own `AGENTS.md` adds to them. |
 | `docs/testability.md` | What a project needs so an agent can check it without a human (CLI control, state hooks, screenshots, one full-check script). |
 | `docs/lessons.md` | The failures several rules come from, and the template for new lessons (only new, generalisable knowledge). |
-| `dsh-presets-lead/`, `dsh-presets-work/` | Two agent presets: **Lead** (owns the plan, one implementer per milestone, a fresh verifier) and **Work** (hands-on implementer). |
 | `dsh-bundle-webp-to-png/` | Converts images DSH re-encodes to WebP back to PNG/JPEG, because llama.cpp cannot load WebP. |
-| `skills/` | The skills the rules route to: superpowers (planning, TDD, debugging, review, verification), architecture and domain modelling, security, UI design and more. Origins and licenses: `NOTICE.md`. |
-| `scripts/harness-check.ps1` | Validates the harness: guardrails present, every named skill exists and is clean, preset plugins installed, presets compose, bundles registered with the profile. `-SelfTest` proves each check can fail. |
+| `skills/` | The skills the rules route to: superpowers (planning, TDD, debugging, review, verification), architecture and domain modelling, security, UI design and more. Linked as `~/.dsh/skills`. Origins and licenses: `NOTICE.md`. |
+| `install.ps1` | Sets everything up; see Install. |
+| `scripts/sync-rules.ps1` | Writes the rules to `~/.dsh/AGENTS.md` again after you (or the agent) edited `rules/AGENTS.md`. |
+| `scripts/harness-check.ps1` | Validates the harness: guardrails present, the installed rules up to date, every named skill exists and is clean, the WebP bundle registered. `-SelfTest` proves each check can fail. |
 
 ## Requirements
 
-- DeepSeek Harness desktop app (tested: 0.3.0-rc.2), Windows.
-- A local model server DSH talks to, with **vision** if your projects have a GUI (the screen gate reads
-  screenshots). The rules assume one local model, so tasks run one after another.
+- Windows and the DeepSeek Harness desktop app (tested: 0.3.0-rc.2 and rc.3).
+- A local model server with an OpenAI-compatible API, such as llama.cpp's `llama-server`, with **vision** if your
+  projects have a GUI (the screen gate reads screenshots). The rules assume one local model, so tasks run one
+  after another. On a small GPU, the first turn (about 17k tokens of rules and tools) takes a while; a larger
+  batch size (`-ub`) speeds up prompt processing.
 - For GUI projects: DSH's computer-use plugin (`@deepseek-ai/dsh-cua`) enabled in the profile.
 - git.
 
 ## Install
 
-1. Clone this repository as your DSH workspace (or copy its files into the workspace you use). Prefer
-   `git clone`: a downloaded zip marks the scripts as coming from the internet, and PowerShell may refuse them.
-2. Run the installer from the clone, giving your model server's URL:
+1. Open DSH Desktop once (that creates its profile), then quit it fully, also from the tray.
+2. Start your model server.
+3. Clone this repository to a **short path**, for example `C:\dsh`. On Windows, a folder path longer than
+   about 160 characters makes `git clone` fail with "Filename too long" (unless you first run
+   `git config --global core.longpaths true`). Use `git clone`, not a downloaded zip: PowerShell may refuse
+   scripts from a zip.
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\install.ps1 -ModelServerUrl http://127.0.0.1:8080
+   git clone https://github.com/ChakraFusion/dsh-autonomous-harness C:\dsh
    ```
 
-   `-ExecutionPolicy Bypass` applies to this one call only; it lets the unsigned script run without changing
-   your machine's policy.
-
-   It fills the workspace path and the server URL into `AGENTS.md` and the Lead preset, links
-   `~/.dsh/skills` to `skills/` (an existing skills folder is only replaced with `-Force`, and then kept as a
-   dated backup), and prints the commands that register the presets and the WebP bundle with your DSH profile.
-3. Open DSH Desktop once if you never have (that creates its profile), then quit it fully, also from the
-   tray. Run the printed commands: each registers one bundle with the profile. Start DSH, then validate:
+4. Run the installer:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\harness-check.ps1
+   powershell -ExecutionPolicy Bypass -File C:\dsh\install.ps1
    ```
 
-   It must print `HARNESS-CHECK OK`. Then pick the **Lead** or **Work** preset.
-4. Start a project with a plan: describe what you want, and answer the questions until the plan is approved.
+   `-ExecutionPolicy Bypass` applies to this one call only. The installer:
+   - refuses to run while DSH is running;
+   - gives your account full control of the clone (DSH's sandbox needs it on some drives);
+   - finds your model server on 127.0.0.1 (ports 8080, 8000, 1234, 11434, 5000; or pass
+     `-ModelServerUrl http://host:port`) and adds it to DSH, unless DSH already knows it. The model and its
+     limits are read by DSH itself; pick the model in DSH;
+   - writes the rules to `~/.dsh/AGENTS.md` and links `~/.dsh/skills` to the clone's `skills/` (an existing
+     file or folder there is only replaced with `-Force`, and then kept as a dated backup);
+   - registers the WebP bundle and runs `scripts\harness-check.ps1`, which must print `HARNESS-CHECK OK`.
+
+   It never changes files in the clone: machine values go to `harness.local.json`, which git ignores.
+5. Start DSH and open **any** project folder (or an empty one). Check that the rules loaded: ask the agent to
+   quote the first heading of its AGENTS.md. It must answer **"Harness rules"**.
+6. Describe what you want, and answer the questions until the plan is approved. DSH's standard mode is all you
+   need.
 
 ## Adapting it
 
-- Edit `AGENTS.md` freely, but keep the guarded headings and phrases (`harness-check` lists them).
-- Run `scripts\harness-check.ps1` after every change, and `-SelfTest` after changing the check itself.
-- Agent-written changes to the harness go through `docs/lessons.md` and the gate in AGENTS.md,
-  "Improving the harness".
+- Edit `rules/AGENTS.md`, then run `scripts\sync-rules.ps1` (DSH may stay open) and `scripts\harness-check.ps1`.
+  Keep the guarded headings and phrases (`harness-check` lists them).
+- Run `scripts\harness-check.ps1 -SelfTest` after changing the check itself.
+- Agent-written changes to the harness go through `docs/lessons.md` and the gate in the rules, "Improving the
+  harness".
 
 ## Uninstall
 
-1. Quit DSH fully, also from the tray. Remove the three bundles from your profile (this also takes them out
-   of `dsh.profile.bundles`):
+Quit DSH fully, also from the tray, then:
 
-   ```powershell
-   $dsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"
-   & $dsh plugin --profile desktop remove @local/dsh-preset-lead @local/dsh-preset-work @local/dsh-bundle-webp-to-png
-   ```
+```powershell
+$dsh = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"
+& $dsh plugin --profile desktop remove @local/dsh-bundle-webp-to-png
+Remove-Item "$HOME\.dsh\AGENTS.md"
+cmd /c rmdir "%USERPROFILE%\.dsh\skills"
+```
 
-2. Remove the skills link (this deletes only the link, not the repository's `skills/` folder), and restore
-   your earlier skills folder if the installer made a backup:
-
-   ```powershell
-   cmd /c rmdir "%USERPROFILE%\.dsh\skills"
-   ```
-
-3. Delete the clone.
+`rmdir` deletes only the link, not the clone's `skills/`. Restore an earlier `AGENTS.md` or skills folder from
+its `.bak-*` backup if the installer made one. The model server entry stays in DSH (remove it in DSH's model
+settings if you want). Then delete the clone.
 
 ## License
 
-Original work (rules, docs, scripts, presets): MIT, see `LICENSE`. The skills and the WebP bundle keep their
-own licenses: see `NOTICE.md`.
+Original work (rules, docs, scripts): MIT, see `LICENSE`. The skills and the WebP bundle keep their own
+licenses: see `NOTICE.md`.

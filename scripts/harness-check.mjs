@@ -1,4 +1,5 @@
-// Harness check: validates AGENTS.md, the Lead/Work presets and ~/.dsh/skills after a self-edit.
+// Harness check: validates the rules (AGENTS.md), their installed copy ~/.dsh/AGENTS.md, ~/.dsh/skills, the local
+// bundles and, where they exist, the Lead/Work presets, after a self-edit.
 // Run it through scripts/harness-check.ps1 (it runs this file with the DSH executable as Node, so the
 // built-in plugins inside app.asar are readable).
 //   harness-check.ps1            check the live harness; prints HARNESS-CHECK OK or exits 1
@@ -7,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { globalRulesPath, readLocalConfig, renderRules, rulesSource } from './render-rules.mjs';
 
 const WS = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 // DSH reads user skills from <home>/.dsh/skills; profiles live under $DSH_HOME (default <home>/.dsh).
@@ -40,19 +42,19 @@ const STALE = /\.opencode\/(plans|tmp)|opencode run|\.config\/opencode|~\/\.clau
 
 function checkAgents(ws) {
   const errs = [];
-  const file = path.join(ws, 'AGENTS.md');
+  const file = rulesSource(ws);
   if (!fs.existsSync(file)) return ['AGENTS.md missing'];
   const text = fs.readFileSync(file, 'utf8');
   if (Buffer.byteLength(text) > AGENTS_MAX_BYTES) errs.push(`AGENTS.md is over ${AGENTS_MAX_BYTES} bytes and would be cut off`);
   for (const p of PROTECTED) if (!text.includes(p)) errs.push(`AGENTS.md lost a protected guardrail: "${p}"`);
-  // workspace docs AGENTS.md points to must exist (docs/plans/ is per project, not workspace)
-  for (const [, rel] of text.matchAll(/`(docs\/[\w.-]+\.md)`/g))
-    if (!fs.existsSync(path.join(ws, rel))) errs.push(`AGENTS.md points to ${rel}, which does not exist`);
+  // harness docs the rules point to (HARNESS\docs\x.md) must exist; docs/plans/ is per project
+  for (const [, rel] of text.matchAll(/HARNESS\\(docs\\[\w.-]+\.md)/g))
+    if (!fs.existsSync(path.join(ws, ...rel.split('\\')))) errs.push(`AGENTS.md points to HARNESS\\${rel}, which does not exist`);
   return errs;
 }
 
 function skillsNamedInAgents(ws) {
-  const text = fs.readFileSync(path.join(ws, 'AGENTS.md'), 'utf8');
+  const text = fs.readFileSync(rulesSource(ws), 'utf8');
   const sec = text.split('\n## Skills')[1]?.split('\n## ')[0] ?? '';
   return [...sec.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]);
 }
@@ -142,22 +144,38 @@ function checkPublicBuild(ws, skillsDir) {
   return r.status === 0 ? [] : [`public build failed: ${(r.stderr || r.stdout || r.error?.message || '').trim().split('\n').slice(0, 3).join(' | ')}`];
 }
 
-function runAll(ws, skillsDir, profileDir = PROFILE) {
+// The installed copy of the rules (~/.dsh/AGENTS.md, which DSH loads for every project) must equal the rules
+// rendered now. Only where install.ps1 ran (harness.local.json exists); a live workspace without it skips.
+function checkGlobalRules(ws, dshHome) {
+  const cfg = readLocalConfig(ws);
+  const out = globalRulesPath({ DSH_HOME: dshHome });
+  if (!fs.existsSync(out)) return [`${out} missing: run scripts\\sync-rules.ps1`];
+  let want;
+  try { want = renderRules(ws, cfg); } catch (e) { return [e.message]; }
+  return fs.readFileSync(out, 'utf8') === want ? [] : [`${out} is out of date with the rules: run scripts\\sync-rules.ps1`];
+}
+
+const hasPresets = (ws) => PRESETS.every((p) => fs.existsSync(path.join(ws, p)));
+
+// Each entry: [key, label, errors]. Checks that cannot apply to this copy say "skipped" instead of "ok".
+function runAll(ws, skillsDir, profileDir = PROFILE, dshHome = DSH_HOME) {
+  const skip = (key, label) => [key, `${label}: skipped (${key === 'public' ? 'this copy has no build step' : key === 'global' ? 'rules not installed with install.ps1' : 'no presets in this copy'})`, []];
+  const presets = hasPresets(ws);
   return [
-    ['AGENTS.md guardrails and size', checkAgents(ws)],
-    ['skills', checkSkills(skillsDir, ws)],
-    ['preset plugins installed', checkPresetPlugins(ws)],
-    ['presets compose (dsh --dump-config)', checkPresetsCompose(ws)],
-    ['bundles registered with the profile', checkBundlesRegistered(ws, profileDir)],
+    ['agents', 'AGENTS.md guardrails and size', checkAgents(ws)],
+    ['skills', 'skills', checkSkills(skillsDir, ws)],
+    readLocalConfig(ws) ? ['global', 'rules installed for every project (~/.dsh/AGENTS.md)', checkGlobalRules(ws, dshHome)] : skip('global', 'rules installed for every project'),
+    presets ? ['plugins', 'preset plugins installed', checkPresetPlugins(ws)] : skip('plugins', 'preset plugins installed'),
+    presets ? ['compose', 'presets compose (dsh --dump-config)', checkPresetsCompose(ws)] : skip('compose', 'presets compose'),
+    ['bundles', 'bundles registered with the profile', checkBundlesRegistered(ws, profileDir)],
     fs.existsSync(path.join(ws, 'scripts', 'build-public.mjs')) && fs.existsSync(path.join(ws, 'public'))
-      ? ['public build (no leaks)', checkPublicBuild(ws, skillsDir)]
-      : ['public build: skipped (this copy has no build step)', []],
+      ? ['public', 'public build (no leaks)', checkPublicBuild(ws, skillsDir)] : skip('public', 'public build'),
   ];
 }
 
 function report(results) {
   let failed = 0;
-  for (const [label, errs] of results) {
+  for (const [, label, errs] of results) {
     console.log(`${errs.length ? 'FAIL' : 'ok  '} ${label}`);
     for (const e of errs) console.log(`       - ${e}`);
     failed += errs.length;
@@ -166,54 +184,71 @@ function report(results) {
 }
 
 function copyTree(src, dst) {
-  fs.cpSync(src, dst, { recursive: true, filter: (s) => path.basename(s) !== '.git' });
+  // realpath: ~/.dsh/skills is a junction, and copying the link itself needs admin rights or Developer Mode
+  fs.cpSync(fs.realpathSync(src), dst, { recursive: true, filter: (s) => path.basename(s) !== '.git' });
 }
 
 function selfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-selftest-'));
+  const rules = path.relative(WS, rulesSource(WS));
   const fresh = (tag) => {
     const ws = path.join(tmp, tag, 'ws'), sk = path.join(tmp, tag, 'skills'), prof = path.join(tmp, tag, 'profile');
-    fs.mkdirSync(ws, { recursive: true });
-    fs.mkdirSync(prof, { recursive: true });
-    fs.copyFileSync(path.join(WS, 'AGENTS.md'), path.join(ws, 'AGENTS.md'));
+    const home = path.join(tmp, tag, 'dsh-home');
+    for (const d of [ws, prof, home]) fs.mkdirSync(d, { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(ws, rules)), { recursive: true });
+    // the copy's HARNESS folder is the copy itself, as the live one is the live workspace
+    fs.writeFileSync(path.join(ws, rules), fs.readFileSync(path.join(WS, rules), 'utf8').split('`' + WS + '`').join('`' + ws + '`'));
     for (const d of ['docs', 'scripts', 'public', ...fs.readdirSync(WS).filter((n) => /^dsh-(presets|bundle)-/.test(n))])
       if (fs.existsSync(path.join(WS, d))) copyTree(path.join(WS, d), path.join(ws, d));
     if (fs.existsSync(path.join(WS, '.private-terms'))) fs.copyFileSync(path.join(WS, '.private-terms'), path.join(ws, '.private-terms'));
-    // the copy's Lead persona points at the copy, as the live one points at the live workspace
-    const lead = path.join(ws, PRESETS[0], 'cordis.patch.yml');
-    fs.writeFileSync(lead, fs.readFileSync(lead, 'utf8').split(`${WS}\\AGENTS.md`).join(`${ws}\\AGENTS.md`));
+    if (hasPresets(WS)) {
+      // the copy's Lead persona points at the copy, as the live one points at the live workspace
+      const lead = path.join(ws, PRESETS[0], 'cordis.patch.yml');
+      fs.writeFileSync(lead, fs.readFileSync(lead, 'utf8').split(`${WS}\\AGENTS.md`).join(`${ws}\\AGENTS.md`));
+    }
     fs.copyFileSync(path.join(PROFILE, 'package.json'), path.join(prof, 'package.json'));
     copyTree(SKILLS, sk);
-    return { ws, sk, prof };
+    // every copy has its rules installed into its own DSH home, so the global-rules check runs too
+    fs.writeFileSync(path.join(ws, 'harness.local.json'), JSON.stringify({ modelServerUrl: 'http://127.0.0.1:1' }));
+    fs.writeFileSync(globalRulesPath({ DSH_HOME: home }), renderRules(ws, readLocalConfig(ws)));
+    return { ws, sk, prof, home };
   };
   const edit = (file, fn) => fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8')));
+  const presets = hasPresets(WS), pub = fs.existsSync(path.join(WS, 'public'));
   const cases = [
-    ['removed guardrail', 0, ({ ws }) => edit(path.join(ws, 'AGENTS.md'), (t) => t.replace('Stuck beyond budget', 'Stuck'))],
-    ['pointed-to doc missing', 0, ({ ws }) => fs.rmSync(path.join(ws, 'docs', 'testability.md'))],
-    ['AGENTS.md too large', 0, ({ ws }) => edit(path.join(ws, 'AGENTS.md'), (t) => t + 'x'.repeat(AGENTS_MAX_BYTES))],
-    ['skill map names a missing skill', 1, ({ ws }) => edit(path.join(ws, 'AGENTS.md'), (t) => t.replace('`systematic-debugging`', '`no-such-skill`'))],
-    ['skill name mismatch', 1, ({ sk }) => edit(path.join(sk, 'grill-me', 'SKILL.md'), (t) => t.replace(/^name:.*$/m, 'name: grill-you'))],
-    ['stale opencode wording', 1, ({ sk }) => edit(path.join(sk, 'writing-plans', 'SKILL.md'), (t) => t + '\nhand it to `specifier`\n')],
-    ['unknown plugin', 2, ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace("'@deepseek-ai/dsh-time-context'", "'@deepseek-ai/dsh-does-not-exist'"))],
-    ['bundle not registered', 4, ({ prof }) => edit(path.join(prof, 'package.json'), (t) => { const j = JSON.parse(t); j.dsh.profile.bundles = j.dsh.profile.bundles.filter((n) => n !== '@local/dsh-bundle-webp-to-png'); return JSON.stringify(j); })],
-    ['private detail in the public build', 5, ({ ws }) => edit(path.join(ws, 'docs', 'lessons.md'), (t) => t + `\nseen in ${os.homedir()}\n`)],
-    ['broken YAML', 3, ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace('- insert:', '- insert:\n  bad: [unclosed'))],
+    ['removed guardrail', 'agents', ({ ws }) => edit(path.join(ws, rules), (t) => t.replace('Stuck beyond budget', 'Stuck'))],
+    ['pointed-to doc missing', 'agents', ({ ws }) => fs.rmSync(path.join(ws, 'docs', 'testability.md'))],
+    ['AGENTS.md too large', 'agents', ({ ws }) => edit(path.join(ws, rules), (t) => t + 'x'.repeat(AGENTS_MAX_BYTES))],
+    ['skill map names a missing skill', 'skills', ({ ws }) => edit(path.join(ws, rules), (t) => t.replace('`systematic-debugging`', '`no-such-skill`'))],
+    ['skill name mismatch', 'skills', ({ sk }) => edit(path.join(sk, 'grill-me', 'SKILL.md'), (t) => t.replace(/^name:.*$/m, 'name: grill-you'))],
+    ['stale opencode wording', 'skills', ({ sk }) => edit(path.join(sk, 'writing-plans', 'SKILL.md'), (t) => t + '\nhand it to `specifier`\n')],
+    ['installed rules out of date', 'global', ({ ws }) => edit(path.join(ws, rules), (t) => t + '\nedited after the sync\n')],
+    ['installed rules missing', 'global', ({ home }) => fs.rmSync(globalRulesPath({ DSH_HOME: home }))],
+    ['bundle not registered', 'bundles', ({ prof }) => edit(path.join(prof, 'package.json'), (t) => { const j = JSON.parse(t); j.dsh.profile.bundles = j.dsh.profile.bundles.filter((n) => n !== '@local/dsh-bundle-webp-to-png'); return JSON.stringify(j); })],
+    ...(presets ? [
+      ['unknown plugin', 'plugins', ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace("'@deepseek-ai/dsh-time-context'", "'@deepseek-ai/dsh-does-not-exist'"))],
+      ['broken YAML', 'compose', ({ ws }) => edit(path.join(ws, PRESETS[1], 'cordis.patch.yml'), (t) => t.replace('- insert:', '- insert:\n  bad: [unclosed'))],
+    ] : []),
+    ...(pub ? [['private detail in the public build', 'public', ({ ws }) => edit(path.join(ws, 'docs', 'lessons.md'), (t) => t + `\nseen in ${os.homedir()}\n`)]] : []),
   ];
   let missed = 0;
-  // positive control: the unmodified copies must pass
-  const base = fresh('control');
-  const control = runAll(base.ws, base.sk, base.prof).flatMap(([, e]) => e);
-  console.log(`${control.length ? 'FAIL' : 'ok  '} control copy passes${control.length ? ': ' + control.join('; ') : ''}`);
-  if (control.length) missed++;
-  for (const [label, idx, plant] of cases) {
-    const c = fresh(label.replace(/\W+/g, '-'));
-    plant(c);
-    const caught = runAll(c.ws, c.sk, c.prof)[idx][1].length > 0;
-    console.log(`${caught ? 'ok  ' : 'FAIL'} catches: ${label}`);
-    if (!caught) missed++;
+  try {
+    // positive control: the unmodified copies must pass
+    const base = fresh('control');
+    const control = runAll(base.ws, base.sk, base.prof, base.home).flatMap(([, , e]) => e);
+    console.log(`${control.length ? 'FAIL' : 'ok  '} control copy passes${control.length ? ': ' + control.join('; ') : ''}`);
+    if (control.length) missed++;
+    for (const [label, key, plant] of cases) {
+      const c = fresh(label.replace(/\W+/g, '-'));
+      plant(c);
+      const caught = runAll(c.ws, c.sk, c.prof, c.home).find(([k]) => k === key)[2].length > 0;
+      console.log(`${caught ? 'ok  ' : 'FAIL'} catches: ${label}`);
+      if (!caught) missed++;
+    }
+  } finally {
+    try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }); }
+    catch (e) { console.log(`note: could not remove ${tmp} (${e.code}); delete it by hand`); }
   }
-  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }); }
-  catch (e) { console.log(`note: could not remove ${tmp} (${e.code}); delete it by hand`); }
   if (missed) { console.log(`SELFTEST FAILED (${missed})`); process.exit(1); }
   console.log('SELFTEST OK');
 }

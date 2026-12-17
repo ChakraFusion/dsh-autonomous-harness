@@ -36,7 +36,8 @@ Structure context from most persistent to most transient:
 
 Create a rules file that persists across sessions. This is the highest-leverage context you can provide.
 
-In DSH the rules file is `AGENTS.md`, in the workspace and in each project:
+In DSH the harness rules load for every project from `~/.dsh/AGENTS.md`; a project adds its own rules in its
+`AGENTS.md`:
 
 ```markdown
 # Project: [Name]
