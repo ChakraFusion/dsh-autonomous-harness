@@ -80,15 +80,18 @@ agent.
    - refuses to run while DSH is running;
    - gives your account full control of the clone (DSH's sandbox needs it on some drives);
    - finds your model server on 127.0.0.1 (ports 8080, 8000, 1234, 11434, 5000; or pass
-     `-ModelServerUrl http://host:port`) and adds it to DSH, unless DSH already knows it. The model and its
-     limits are read by DSH itself; pick the model in DSH;
+     `-ModelServerUrl http://host:port`) and, unless DSH already knows it, adds it the way DSH's own model
+     settings do: the server, the model it serves (with image input if it has vision), DSH's default model
+     and a key reference (`LLAMACPP_API_KEY`, value `not-needed`) in `~/.dsh/.credentials.yaml`. Each
+     changed file is backed up first;
    - writes the rules to `~/.dsh/AGENTS.md` and links `~/.dsh/skills` to the clone's `skills/` (an existing
      file or folder there is only replaced with `-Force`, and then kept as a dated backup);
    - registers the WebP bundle and runs `scripts\harness-check.ps1`, which must print `HARNESS-CHECK OK`.
 
    It never changes files in the clone: machine values go to `harness.local.json`, which git ignores.
-5. Start DSH and open **any** project folder (or an empty one). Check that the rules loaded: ask the agent to
-   quote the first heading of its AGENTS.md. It must answer **"Harness rules"**.
+5. Start DSH and open **any** project folder (or an empty one): in the sidebar, click the folder-plus icon
+   next to **Workspaces** ("Add workspace") and choose the folder. Check that the rules loaded: ask the agent
+   to quote the first heading of its AGENTS.md. It must answer **"Harness rules"**.
 6. Describe what you want, and answer the questions until the plan is approved. DSH's standard mode is all you
    need.
 
@@ -111,9 +114,11 @@ Remove-Item "$HOME\.dsh\AGENTS.md"
 cmd /c rmdir "%USERPROFILE%\.dsh\skills"
 ```
 
-`rmdir` deletes only the link, not the clone's `skills/`. Restore an earlier `AGENTS.md` or skills folder from
-its `.bak-*` backup if the installer made one. The model server entry stays in DSH (remove it in DSH's model
-settings if you want). Then delete the clone.
+Keep this order, and never move or delete `~/.dsh` with a tool that follows links (such as `robocopy /MOVE`)
+while the harness is installed: it would empty the clone's folders through the links. `rmdir` deletes only
+the link, not the clone's `skills/`. Restore an earlier `AGENTS.md` or skills folder from
+its `.bak-*` backup if the installer made one. The model server entry and its key reference stay in DSH (remove them
+in DSH's model settings if you want). Then delete the clone.
 
 ## License
 
