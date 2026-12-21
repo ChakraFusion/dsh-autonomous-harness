@@ -103,7 +103,7 @@ Continue with every task that does not depend on an abandoned one.
 Next to the plan in `docs/plans/`, committed with every task:
 - `<slug>-progress.md`: current milestone and task, last full-check result
   (command, pass/fail, date), next step, abandoned tasks, screen-gate verdicts,
-  milestone reports.
+  each task's done record, milestone reports.
 - `<slug>-decisions.md` (the decision log): date, question, options, choice,
   the key point it serves, why the others lost, how to undo.
 - `<slug>-map.md`: the investigation map (below), an index of where to look,
@@ -170,13 +170,26 @@ finding: fix it in the map and log it.
    captures from needing it.
 4. "When work counts as done" holds, point by point.
 5. The full-check script passes (Full check, below).
-6. Commit (Git).
-7. Tick the task's checkboxes in the plan, update the progress file and call
+6. **Fresh verifier:** start a fresh subagent (not a fork: it must not inherit
+   the implementation reasoning). Give it only the task's Acceptance, the key
+   points it serves with their checks, the diff and how to run the program, and
+   the brief: "Prove this task does NOT work. Run the checks yourself; hunt
+   stubs, dead branches, mechanisms a later step undoes, flags or paths the
+   change skips, key points met only on small or synthetic input, and claims the
+   code does not back." Any finding sends the task back to step 1; the verifier
+   then checks the fixed parts again. Without subagents, run
+   `code-review-and-quality` on the diff with the same brief.
+7. Commit (Git).
+8. Write the task's **done record** into the progress file: one line per claim
+   (each key-point check, each point of "When work counts as done", each
+   negative control, the verifier's verdict) with the command run in this close
+   and the decisive line of its output. A claim with no command and output from
+   this close is not done. Tick the task's checkboxes in the plan and call
    `todo_write` with the whole list: this task `completed`, the next
    `in_progress`. The task is finished only once all three show it.
 
-A **fix after close** (a review finding, a defect found later) runs steps 1–7
-again for the task it changes. In step 7 re-check the progress file, the
+A **fix after close** (a review finding, a defect found later) runs steps 1–8
+again for the task it changes. In step 8 re-check the progress file, the
 decision log and the map with a fresh grep: every claim about code the fix
 changed or removed is rewritten and committed.
 
@@ -236,8 +249,10 @@ the report.
    screen/command.
 2. **Review:** a fresh verifier subagent, then a fresh reviewer
    (`requesting-code-review`); without subagents, `code-review-and-quality` on
-   the milestone diff. Fix every finding and review
-   the fixed parts again.
+   the milestone diff. The verifier re-runs the commands of every task's done
+   record and checks each claim against the code as it is now; a claim the
+   code or the output no longer backs is a finding. Fix every finding and
+   review the fixed parts again.
 3. Run `improve-codebase-architecture` in milestone-gate mode on the whole
    project; fix every `Strong` and `Worth exploring` finding that serves the key
    points, whatever the effort, and repeat until a run finds none (`Speculative`

@@ -12,6 +12,33 @@ Format:
 - **Evidence:** what was observed and measured, self-contained
 - **Status:** open | applied (AGENTS.md section or skill) | proposal for the planning phase
 
+## 2026-12-21 Progress reports stated results that no output backed
+- **What happened:** A progress file reported a forensic mechanism as delivered ("normalized via the system
+  call"), a parser behaviour and a decision count. None of it was backed by a command run at close: the
+  mechanism had no effect, and after it was removed the statement stayed for two more commits.
+- **Root cause:** Task results were written as prose. Nothing tied a claim to the command and output that
+  proved it, so a claim could outlive or never have had its evidence.
+- **Rule or skill that would have prevented it:** A done record per task: one line per claim with the command
+  run in that close and its decisive output; no output, not done. The milestone verifier re-runs every record's
+  commands against the current code.
+- **Evidence:** the progress file's claim compared with the code and with the review that found the mechanism
+  had no effect.
+- **Status:** applied (AGENTS.md, closing a task step 8; "Run state"; closing a milestone step 2)
+
+## 2026-12-21 Defects passed every self-check and were found only by an independent reviewer
+- **What happened:** In one run, tasks closed with green tests, improvement passes and a green full check, yet
+  later work found four violations of a key point in one task, and a milestone reviewer found a mechanism with
+  no effect and a dry-run flag that changed data in another. The independent review ran only at the milestone,
+  after six tasks had been built on top.
+- **Root cause:** Every check before the commit was run and judged by the agent that wrote the code, with its
+  implementation reasoning in context. The adversarial reader came too late.
+- **Rule or skill that would have prevented it:** A fresh verifier subagent at every task close, before the
+  commit, given only the acceptance, key points, diff and run instructions, briefed to prove the task does not
+  work; its findings send the task back.
+- **Evidence:** the milestone reviewer's findings and the later task's admissions in the run log, checked
+  against the code.
+- **Status:** applied (AGENTS.md, "Work in vertical slices", closing a task, step 6)
+
 ## 2026-12-21 Rules alone did not stop dead and partly implemented code
 - **What happened:** Over months of autonomous runs, code that did nothing or only part of its job kept passing
   every check: a key-point mechanism overwritten by the next write, a flag ignored on a new path, padding that

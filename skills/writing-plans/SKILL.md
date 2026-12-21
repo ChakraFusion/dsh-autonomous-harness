@@ -177,11 +177,20 @@ Expected: PASS
 
 Re-read the task's work as a domain expert, hunt defects, fix them; repeat until a whole pass finds nothing.
 
-- [ ] **Step 6: Run the full check and commit**
+- [ ] **Step 6: Run the full check**
 
 Run: `scripts/full-check` (includes the unused-code, mutation and end-to-end coverage gates)
 Expected: exit 0
+
+- [ ] **Step 7: Fresh verifier, then commit**
+
+A fresh subagent gets the Acceptance, the key points served with their checks, the diff and how to run the
+program, briefed to prove the task does NOT work (AGENTS.md, closing a task). Findings send the task back.
 Then: `git commit -m "Task N: [Component Name]"`
+
+- [ ] **Step 8: Done record**
+
+In the progress file, one line per claim with the command run in this close and its decisive output.
 ````
 
 ## No Placeholders

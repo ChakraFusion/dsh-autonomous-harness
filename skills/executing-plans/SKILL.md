@@ -35,9 +35,11 @@ For each task:
 3. Run verifications as specified; if the task changes anything a GUI shows, pass the screen gate
    (AGENTS.md): capture, open each image with `read_image`, verdict per `SHOWS:` element
 4. Run the full-check script
-5. Commit the task (AGENTS.md, Git)
-6. At once: update the progress file and call `todo_write` with the whole list, this task `completed`,
-   the next `in_progress`. Never start the next task before this call.
+5. Hand the task to a fresh verifier (AGENTS.md, closing a task, step 6); any finding sends the task back
+6. Commit the task (AGENTS.md, Git)
+7. At once: write the task's done record into the progress file (each claim with its command and output from
+   this close), tick the task's plan checkboxes and call `todo_write` with the whole list, this task
+   `completed`, the next `in_progress`. Never start the next task before this call.
 
 At the end of each milestone, run the whole-project check, write the milestone report into the progress file
 (AGENTS.md), rebuild the todo list for the next milestone and continue with it.
