@@ -12,6 +12,55 @@ Format:
 - **Evidence:** what was observed and measured, self-contained
 - **Status:** open | applied (AGENTS.md section or skill) | proposal for the planning phase
 
+## 2026-12-21 A fix after review left the progress file describing deleted code
+- **What happened:** A review found a feature that had no effect; the fix deleted it and corrected the decision
+  log. The progress file still reported the deleted feature as delivered, together with other claims the fix had
+  made stale (a parser behaviour, the number of logged decisions).
+- **Root cause:** The closing steps ran once per task. A fix committed after the task had closed was treated as a
+  small follow-up, and nothing sent it back through the run-state update.
+- **Rule or skill that would have prevented it:** A fix after close runs the task's closing steps again, and
+  re-checks the progress file, decision log and map with a fresh grep for claims about changed or removed code.
+- **Evidence:** the progress file still naming the removed feature one commit after its removal.
+- **Status:** applied (AGENTS.md, "Work in vertical slices", closing a task)
+
+## 2026-12-21 Plan checkboxes stayed unticked for finished tasks
+- **What happened:** At a milestone gate the verifier found the plan's step checkboxes unticked for five of eight
+  committed tasks, so the plan disagreed with the progress file and the commits.
+- **Root cause:** Closing a task updated the progress file and the todo list, but nothing named the plan's own
+  checkboxes; the milestone reconciliation was the first step that looked at them.
+- **Rule or skill that would have prevented it:** Ticking the task's plan checkboxes is part of the last closing
+  step, together with the progress file and the todo list.
+- **Evidence:** the verifier's finding listing the unticked tasks; all were ticked afterwards.
+- **Status:** applied (AGENTS.md, "Work in vertical slices", closing step 7)
+
+## 2026-12-21 Tests passed without the mechanism they were meant to prove
+- **What happened:** A key-point mechanism (setting file timestamps on newly used host files) was implemented,
+  logged as done and covered by a passing test. A later review showed the very next write reset the timestamps,
+  so the mechanism did nothing. The test built its end state directly and never ran the mechanism's path.
+  Separately, a regression test "passed on the buggy code", but the revert had never applied (a stash of an
+  untracked file), so the negative check proved nothing.
+- **Root cause:** The rule "a check that cannot fail proves nothing" was applied only to absence checks. Feature
+  and regression tests were trusted because they passed.
+- **Rule or skill that would have prevented it:** A negative control for every regression test and every
+  key-point mechanism: undo or disable it, see the test fail, confirm the undo applied, restore.
+- **Evidence:** the reviewer's report naming the overwriting write; the agent's own note that the earlier stash
+  "didn't apply" and the test "passes on buggy code".
+- **Status:** applied (AGENTS.md, "Full check after every task, full review at every milestone")
+
+## 2026-12-21 Unmet acceptance and narrowed key points were settled as logged decisions
+- **What happened:** In an autonomous run a reviewer found that a torn data region would be recovered as an
+  empty store and reported as success, against the task's own acceptance "no silent loss". The agent logged it
+  as a "plan-level limitation" and closed the task. In the same task a key point ("timestamps normalized to
+  sibling files") was redefined by a decision ("the real invariant is the full rewrite"), which delivers less.
+- **Root cause:** Only an impossible key point or two colliding key points counted as a conflict. An unmet
+  acceptance criterion or a narrowing reinterpretation fit "deciding alone" and stayed in the decision log,
+  where the user never sees it.
+- **Rule or skill that would have prevented it:** Any of these is a conflict that abandons the unmet part and
+  is reported first: an impossible key point or acceptance, a choice that narrows or reinterprets a key point,
+  two colliding key points.
+- **Evidence:** the decision log entries for both, read against the plan's acceptance text and key point.
+- **Status:** applied (AGENTS.md, "Autonomy after planning", "Deciding alone")
+
 ## 2026-12-16 Trust code, not comments; hard-proof the map at each milestone
 - **What happened:** An audit of one codebase checked 165 claims in comments and docs against the code: 15 were
   false (among them security properties stated as intent but never implemented, such as padding said to hide

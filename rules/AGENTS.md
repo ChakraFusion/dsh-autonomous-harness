@@ -58,7 +58,7 @@ Planning is the only phase with the user: brainstorm, grill (`grill-me`) and
 write the plan (`writing-plans`) together. Every nuance and contradiction is
 found and settled here, because after approval nothing is asked. The plan is
 ready for approval only when it holds:
-- **Key points** K1â€¦Kn: the user's binding outcomes and constraints, in the
+- **Key points** K1…Kn: the user's binding outcomes and constraints, in the
   user's words. Every task names the key points it serves.
 - **Contradictions resolved:** a sweep between key points, between key points and
   the code or environment, and between tasks; each one settled by the user.
@@ -88,9 +88,12 @@ says "ask", "wait" or "stop". The key points are fixed: no decision deviates fro
 them. Within them, choose by correctness and best practice: **correctness over
 efficiency**. Effort is never a reason to choose, skip or defer an option; a larger
 change that fits the key points better beats a smaller workaround. **Log** every
-decision in the decision log with the key point it serves. A key point that proves
-impossible, or two that collide, is never resolved silently: abandon the affected
-tasks with the conflict, continue with the rest, and report the conflict first.
+decision in the decision log with the key point it serves. A **conflict** is never
+settled by a logged decision: a key point or a task's acceptance that proves
+impossible, a choice that narrows or reinterprets a key point ("limitation",
+"the real invariant is…"), or two key points that collide. Abandon the affected
+tasks (or the unmet part) with the conflict, continue with the rest, and report
+the conflict first.
 Continue with every task that does not depend on an abandoned one.
 
 ## Run state
@@ -127,9 +130,9 @@ map:
   machines, dispatch, startup/shutdown, locks, formats, threading). The change
   must fit it, and it must still work afterwards.
 - **User surface:** where a user sees the result (screen, CLI output, file, network).
-Still unclear after reading more code â†’ take the reading that best serves the
+Still unclear after reading more code → take the reading that best serves the
 key points (Autonomy after planning) and log it. Write the map to
-`<slug>-map.md` next to the plan and update it when the change outgrows it â€” a
+`<slug>-map.md` next to the plan and update it when the change outgrows it — a
 map that lives only in context is lost on compaction.
 Every map entry points at code (`file:line` or a symbol name). Before relying on
 an entry, confirm it with a fresh read of that code; an entry that fails is a
@@ -165,8 +168,14 @@ finding: fix it in the map and log it.
 4. "When work counts as done" holds, point by point.
 5. The full-check script passes (Full check, below).
 6. Commit (Git).
-7. Update the progress file and call `todo_write` with the whole list: this task
-   `completed`, the next `in_progress`. The task is finished only once both show it.
+7. Tick the task's checkboxes in the plan, update the progress file and call
+   `todo_write` with the whole list: this task `completed`, the next
+   `in_progress`. The task is finished only once all three show it.
+
+A **fix after close** (a review finding, a defect found later) runs steps 1–7
+again for the task it changes. In step 7 re-check the progress file, the
+decision log and the map with a fresh grep: every claim about code the fix
+changed or removed is rewritten and committed.
 
 ## When work counts as done
 Builds, lint, passing tests and "it starts" do NOT mean done: past milestones
@@ -198,6 +207,10 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
   Use a manual check only when no command can decide it.
 - A check for absence (no stubs, no unused code, no log errors) counts only after
   you saw it fail on a known bad case. A check that cannot fail proves nothing.
+  The same **negative control** holds for a regression test and for the test of
+  each mechanism a key point relies on: undo the fix or disable the mechanism,
+  see the test fail, restore it (confirm with `git diff` that the undo applied).
+  A test whose end state also holds without the mechanism does not verify it.
 - Check scripts capture the native command's exit code immediately
   (`$LASTEXITCODE` on Windows), before any pipe or filter, and exit with it.
 - Nothing is done while any part of the check fails or was skipped.
@@ -265,6 +278,6 @@ through this gate:
    in the lesson. Changes load in the next session.
 Limits; only the user changes them, in the planning phase:
 - **Never weaken** "Every request starts with a plan", "Autonomy after planning",
-  "When work counts as done", "Full checkâ€¦", the Git rules, the model-server rule
+  "When work counts as done", "Full check…", the Git rules, the model-server rule
   or this section; stricter is fine.
 - Leave `HARNESS\scripts\harness-check.*` unchanged; fix the harness, not the check.
