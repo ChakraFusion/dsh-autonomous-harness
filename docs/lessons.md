@@ -12,6 +12,24 @@ Format:
 - **Evidence:** what was observed and measured, self-contained
 - **Status:** open | applied (AGENTS.md section or skill) | proposal for the planning phase
 
+## 2026-12-21 Rules alone did not stop dead and partly implemented code
+- **What happened:** Over months of autonomous runs, code that did nothing or only part of its job kept passing
+  every check: a key-point mechanism overwritten by the next write, a flag ignored on a new path, padding that
+  missed its key point at every realistic size, constant-only functions. The rules already forbade stubs and
+  required wiring and verification; the agent judged its own work and passed it. Only an independent reviewer
+  caught some of it. The plan template itself showed a constant return as the "minimal implementation".
+- **Root cause:** The done criteria were judged by the agent that wrote the code. Nothing mechanical measured
+  whether each piece of code was used by the shipped program, whether a test failed without it, or whether a
+  key point held at its boundaries.
+- **Rule or skill that would have prevented it:** Three full-check gates with an exit code: unused code on the
+  production build, mutation testing on the diff (whole project at milestones), end-to-end coverage of changed
+  lines; plus key-point checks with boundary values in the plan, and a plan template whose example is a real
+  implementation.
+- **Evidence:** reviewer findings and the agent's own admissions in one run's logs, checked against its code;
+  the plan template's step 3 example.
+- **Status:** applied (AGENTS.md, "When work counts as done" points 4–6 and "Autonomy after planning";
+  docs/testability.md; writing-plans)
+
 ## 2026-12-21 A fix after review left the progress file describing deleted code
 - **What happened:** A review found a feature that had no effect; the fix deleted it and corrected the decision
   log. The progress file still reported the deleted feature as delivered, together with other claims the fix had

@@ -60,6 +60,9 @@ found and settled here, because after approval nothing is asked. The plan is
 ready for approval only when it holds:
 - **Key points** K1…Kn: the user's binding outcomes and constraints, in the
   user's words. Every task names the key points it serves.
+- **Key-point checks:** per key point, the measurable claim, its boundary values
+  (largest size, real data, the failure case) and the `CHECK` that proves it. A
+  task closes only when the checks of the key points it serves pass.
 - **Contradictions resolved:** a sweep between key points, between key points and
   the code or environment, and between tasks; each one settled by the user.
 - **No open questions:** every question the run could raise is answered.
@@ -192,10 +195,22 @@ buttons, a setup step that never ran and a stale lock from test tooling. Done me
 3. **No stubs:** no TODO/`todo!`/`unimplemented!`/`NotImplemented`/`pass`
    bodies, empty callbacks, constant-only functions, or hardcoded or mocked
    results outside tests. Search for them.
-4. **No unused code:** make the compiler/linter fail on it (e.g. Rust private
-   modules + `#![deny(dead_code)]`, TS `noUnusedLocals` + knip, Python vulture).
-   Linters cannot see through public exports, so point 1 still applies. A
-   project without this check gets it added.
+4. **No unused code:** the compiler or linter fails on it, run on the
+   production build without test code, so code that only tests call counts as
+   unused. Linters cannot see through public exports, so point 1 still applies.
+5. **Every behaviour is pinned:** a mutation tool runs on the task's diff (the
+   whole project at milestone close) and no mutant survives: replacing a
+   function body with a default value, removing a branch or flipping a
+   condition must make a test fail. A surviving mutant is a stub, a dead branch
+   or an untested mechanism: test it, remove it, or list it in the project's
+   exceptions file with its reason.
+6. **Reached end to end:** the end-to-end tests alone execute every changed
+   production line, measured by coverage, or the line is in the exceptions file.
+Points 4–6 are full-check steps; tools per language, the exceptions file and
+the baseline for older code are in `HARNESS\docs\testability.md`. A project
+without them gets them added. Where a language has no such tool, apply the
+negative control (Full check) by hand to each changed function and say so in
+the report.
 
 ## Full check after every task, full review at every milestone
 - The full-check script (see `HARNESS\docs\testability.md`) runs at every task close.

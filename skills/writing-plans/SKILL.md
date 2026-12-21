@@ -75,6 +75,15 @@ argues from the spec, so the spec travels with it; executors read both]
 [K1, K2, … : the user's binding outcomes and constraints, in the user's words, one line each. After
 approval nothing deviates from them (AGENTS.md, "Autonomy after planning").]
 
+## Key-Point Checks
+
+| Key point | Measurable claim | Boundary values | CHECK / EXPECT | Tasks |
+|---|---|---|---|---|
+| K1 | [what can be measured when K1 holds] | [largest size, real data, the failure case] | [command and the text only success prints] | [Task N] |
+
+[One row per key point. Small or synthetic inputs alone do not prove a key point about size, real data
+or failure. A task closes only when the checks of the key points it serves pass.]
+
 ## Contradictions Resolved
 
 [Each contradiction found between key points, between key points and the code or environment, or between
@@ -140,21 +149,23 @@ this task adds]
 - [ ] **Step 1: Write the failing end-to-end test (drives the real entry point)**
 
 ```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
+def test_total_counts_quantity():
+    assert run_cli(["total", "cart.json"]).stdout == "total: 23.50\n"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [ ] **Step 2: Run test to verify it fails for the intended reason**
 
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
+Run: `pytest tests/path/test.py::test_total_counts_quantity -v`
+Expected: FAIL on the assertion (a compile or import error from a wrong API name is not the RED this step needs)
 
-- [ ] **Step 3: Write minimal implementation**
+- [ ] **Step 3: Write the complete implementation**
+
+The whole behaviour the task describes, through the real code path. A body that only returns what the
+test expects is a stub (AGENTS.md, "When work counts as done"); the mutation gate fails it.
 
 ```python
-def function(input):
-    return expected
+def total(items):
+    return sum(item.price * item.qty for item in items)
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -168,7 +179,7 @@ Re-read the task's work as a domain expert, hunt defects, fix them; repeat until
 
 - [ ] **Step 6: Run the full check and commit**
 
-Run: `scripts/full-check`
+Run: `scripts/full-check` (includes the unused-code, mutation and end-to-end coverage gates)
 Expected: exit 0
 Then: `git commit -m "Task N: [Component Name]"`
 ````
@@ -199,7 +210,9 @@ was seen to catch? Do milestone gates
 include the wiring/unused-code check and the full project check?
 
 **5. Key points:** Does every key point have tasks that deliver it, and does every task name the key points
-it serves? A task serving none is out of scope: drop it or raise it with the user.
+it serves? A task serving none is out of scope: drop it or raise it with the user. Does every key point
+have a row in Key-Point Checks with boundary values and a CHECK that would fail if the key point did not
+hold?
 
 **6. Run-proof:** Read the plan as the agent running it alone. List every point where it would have to ask,
 guess at the user's intent or take an action the plan does not pre-approve. Each one is an open question:
